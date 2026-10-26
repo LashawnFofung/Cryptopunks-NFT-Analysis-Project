@@ -1,73 +1,79 @@
-# Results & Queries: CryptoPunk NFT Analysis Project
+# CryptoPunks NFT Analysis — Queries & Results
 
+[← Back to project overview](../README.md)
 
-## TABLE OF CONTENTS (QUESTIONS): 
+This report walks through 10 SQL questions about 19,920 CryptoPunks sales. For each question, it shows the original query, what the query returned (with a screenshot), and what the result means.
 
-- [1. Total number of sales within the dataset (January 2018 to December 2021)](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Results/CryptoPunks%20NFT%20Analysis%20Report.md#1-total-number-of-sales-within-dataset-january-2018-to-december-2021)
-  
-- [2. Identification of the top 5 most expensive transactions by USD price.](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Results/CryptoPunks%20NFT%20Analysis%20Report.md#2-identification-of-the-top-5-most-expensive-transactions-by-usd-price)
+---
 
-- [3. Calculation of a moving average of USD prices to observe price trends.](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Results/CryptoPunks%20NFT%20Analysis%20Report.md#3-calculation-of-a-moving-average-of-usd-prices-to-observe-price-trends)
+## Contents
+- [Read This First: Data Issues](#read-this-first-data-issues)
+- [Summary of Findings](#summary-of-findings)
+- [Q1. Total sales](#q1-how-many-sales-are-in-the-dataset)
+- [Q2. Top 5 most expensive sales](#q2-what-were-the-5-most-expensive-sales)
+- [Q3. 50-sale moving average](#q3-what-is-the-50-sale-moving-average-price)
+- [Q4. Average price per punk](#q4-what-is-each-punks-average-sale-price)
+- [Q5. Sales by day of the week](#q5-how-do-sales-vary-by-day-of-the-week)
+- [Q6. One-line sale summaries](#q6-can-each-sale-be-summarized-in-one-sentence)
+- [Q7. Purchases by one wallet](#q7-what-did-one-specific-wallet-buy)
+- [Q8. Highest and lowest price per punk](#q8-what-were-each-punks-highest-and-lowest-prices)
+- [Q9. Most-sold punk each month](#q9-which-punk-sold-most-each-month)
+- [Q10. Monthly sales volume](#q10-what-is-the-total-sales-volume-by-month)
+- [Recommended Fixes](#recommended-fixes)
 
-- [4. Determination of average sale prices for each NFT name.](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Results/CryptoPunks%20NFT%20Analysis%20Report.md#4-determination-of-average-sale-prices-for-each-nft-name)
+**Status key:** ✅ result is reliable · ⚠️ affected by the date issue; rerun after fixing
 
-- [5. Analysis of sales volume, average ETH price, and USD price by day of the week.](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Results/CryptoPunks%20NFT%20Analysis%20Report.md#5-analysis-of-sales-volume-average-eth-price-and-usd-price-by-day-of-the-week)
+---
 
-- [6. Construction of a descriptive summary for each transaction.](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Results/CryptoPunks%20NFT%20Analysis%20Report.md#6-construction-of-a-descriptive-summary-for-each-transaction)
+## Read This First: Data Issues
 
-- [7. Creation of a dedicated view for purchases made by a specific wallet address.](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Results/CryptoPunks%20NFT%20Analysis%20Report.md#7-creation-of-a-dedicated-view-for-purchases-made-by-a-specific-wallet-address)
+Reviewing the query outputs turned up two issues that affect several results.
 
-- [8. Comparative analysis of highest and lowest sale prices for each NFT.](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Results/CryptoPunks%20NFT%20Analysis%20Report.md#8-comparative-analysis-of-highest-and-lowest-sale-prices-for-each-nft)
+**1. The sale dates were misread on import.** The source data stores dates as text in MM/DD/YY format (e.g., `12/09/21` for December 9, 2021). When loaded into MySQL as a date, they were read as YY/MM/DD instead, so `12/09/21` became **2012-09-21**. That's why outputs show years like 2001–2012: the "year" is really the month. Every query that sorts, groups, or filters by date is affected (Q3, Q5, Q9, Q10).
 
-- [9. Identification of the most sold NFT each month/year and its associated price.](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Results/CryptoPunks%20NFT%20Analysis%20Report.md#9-identification-of-the-most-sold-nft-each-monthyear-and-its-associated-price)
+**2. Some sales are $0.** Zero-price transfers (for example, CryptoPunk #0, and sales to the `0x000…` address) pull down averages and minimums.
 
-- [10. Calculation of total monthly sales volume.](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Results/CryptoPunks%20NFT%20Analysis%20Report.md#10-calculation-of-total-monthly-sales-volume)
+Results that don't depend on dates — sales counts, top sales, and per-punk prices (Q1, Q2, Q4, Q6, Q7, Q8) — are unaffected.
 
+---
 
-<h1></h1>
+## Summary of Findings
 
-<h2>QUESTIONS</h2>
-  
-<h3>1. Total number of sales within dataset (January 2018 to December 2021)</h3>
+| Finding | Evidence | Status |
+|---|---|---|
+| **19,920 sales** in the dataset | Q1 | ✅ |
+| **Top sale: CryptoPunk #4156 at ~$11.1M** (2,500 ETH, Dec 9, 2021) | Q2 | ✅ |
+| **All five top sales happened in 2021,** at $5.4M–$11.1M each, during the NFT boom | Q2 | ✅ |
+| **#3100 and #7804 each sold for 4,200 ETH (~$7.54M) on the same day** (Mar 11, 2021) | Q2 | ✅ |
+| **Highest average price: #4156 at ~$5.55M,** followed by #6275 (~$4.57M) | Q4 | ✅ |
+| **Prices range from $0 to $11.1M,** so the market is extremely concentrated at the top | Q2, Q8 | ✅ |
+| Day-of-week, monthly, and moving-average trends | Q3, Q5, Q9, Q10 | ⚠️ Rerun needed |
 
-<h1></h1>
+---
 
- This query counts all rows in the `cryptopunkdata` table, providing the total number of NFT sales recordered from January 1, 2018 to December 31, 2021 in the dataset.
+## Q1. How many sales are in the dataset?
 
-<br>
+**Status:** ✅ Reliable
 
-<b>SQL</b>
-
-```
+```sql
 /*Total number of sales within the specified period.*/
 SELECT COUNT(*) AS total_sales
 FROM cryptopunkdata;
 ```
-<br>
 
-<b>RESULTS</b>
+**Result:** **19,920** sales.
 
-View query results: [<b>HERE</b>](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Images/Total%20Sales.png)
+<img src="../Images/Total%20Sales.png" width="420" alt="Query result: 19,920 total sales">
 
-<br>
+**Insight:** This is the baseline for every other analysis: each row is one sale.
 
-<b>INSIGHT</b> 
+---
 
-This foundational metric reveals <b>$19,920 total NFT sales</b>, highlighting the active and extensive scale of the CryptoPunks market within the dataset and providing a crucial baseline for further analysis.
+## Q2. What were the 5 most expensive sales?
 
-<h1></h1>
-  
-<h3>2. Identification of the top 5 most expensive transactions by USD price</h3>
+**Status:** ✅ Reliable
 
-<h1></h1>
-
-This query retrieves the `name`, `eth_price`, `usd_price`,and `day` for the five highest-priced NFT transactions based on their USD value.
- 
-<br>
-
-<b>SQL</b> 
-
-```
+```sql
 /*Identification of the top 5 most expensive transactions by USP price*/
 SELECT
 	name, 
@@ -81,32 +87,30 @@ ORDER BY
 LIMIT 5;
 ```
 
-<br>
+**Result**
 
-<b>RESULTS</b>
+| Rank | Punk | Price (ETH) | Price (USD) | Date |
+|---|---|---|---|---|
+| 1 | **CryptoPunk #4156** | 2,500 | **$11,102,350** | Dec 9, 2021 |
+| 2 | CryptoPunk #3100 | 4,200 | $7,541,310 | Mar 11, 2021 |
+| 3 | CryptoPunk #7804 | 4,200 | $7,541,310 | Mar 11, 2021 |
+| 4 | CryptoPunk #8857 | 2,000 | $6,418,580 | Sep 11, 2021 |
+| 5 | CryptoPunk #5217 | 2,250 | $5,362,808 | Jul 30, 2021 |
 
-View query results: [<b>HERE</b>](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Images/Top%205%20Most%20Expensive%20Cryptopunk%20NFT%20Transaction.png)
+<img src="../Images/Top%205%20Most%20Expensive%20Cryptopunk%20NFT%20Transaction.png" width="700" alt="Query result: top 5 most expensive sales">
 
-<br>
+**Insight**
+- **Every top sale happened in 2021,** the peak of the NFT boom.
+- **ETH price and USD price tell different stories.** #3100 and #7804 sold for the most ETH (4,200 each), but #4156 is the top sale in dollars because ETH was worth much more in December than in March.
+- **Two punks sold for identical prices on the same day,** which suggests a single buyer purchasing both.
 
-<b>INSIGHT</b> 
+---
 
-The analysis of the top transactions immediately reveals the immense value potential within the CryptoPunks market, showcasing extraordinary outliers. Led by <b>CryptoPunk #5822</b> at a staggering <b>$23.7 million USD</b>, these top sales underscore the highly speculative and collectable nature of these NFTs. Even beyond the absolute peak, transactions like <b>CryptoPunk #5577</b> at <b>$7.82 million USD</b> and <b>CryptoPunk #3100</b> at <b>$7.58 million USD</b> demonstrate a multi-million dollar tier of highly sought-after assets. These extreme valuations indicate deep market demand, perceived rarity, and the significant role of historical context or unique traits in driving prices for specific CryptoPunks. Identifying these transactions is crucial for understanding the market's upper echelons, key value drivers, and the potential for rapid price appreciation.
+## Q3. What is the 50-sale moving average price?
 
-<h1></h1>
-  
+**Status:** ⚠️ Rerun needed — the query is correct, but it orders sales by the misread dates, so the averages aren't in true time order.
 
-<h3>3. Calculation of a moving average of USD prices to observe price trends</h3>
-
-<h1></h1>
-
-This query calculates a 50-transaction simple moving average of the USD price for each NFT transaction, ordered chronologically by date and timestamp. Both the individual `usd_price` and the `calculated moving_average_usd_price` are rounded to the nearest whole dollar for cleaner presentation and easier interpretation.
- 
-<br>
-
-<b>QUERY</b> 
-
-```
+```sql
 /*Calculation of a moving average of USD prices that averages the last 50 transactions.*/
 SELECT
     name,
@@ -121,32 +125,17 @@ SELECT
  	day ASC, `utc_timestamp` ASC;
 ```
 
-<br>
+<img src="../Images/Calculating%20Moving%20Average%20USD%20Prices%20of%20Last%2050%20Transactions.png" width="700" alt="Query result: 50-sale moving average">
 
-<b>RESULTS</b>
+**Insight:** A moving average smooths out volatile single sales to show the price trend. The technique is sound: `AVG(...) OVER (ORDER BY ... ROWS BETWEEN 49 PRECEDING AND CURRENT ROW)`. Once dates are fixed, rerun it to see the real trend from 2018 through the 2021 boom.
 
-View query results: [<b>HERE</b>](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Images/Calculating%20Moving%20Average%20USD%20Prices%20of%20Last%2050%20Transactions.png)
+---
 
-<br>
+## Q4. What is each punk's average sale price?
 
-<b>INSIGHT</b> 
+**Status:** ✅ Reliable
 
-This analysis, utilizing a 50-transaction simple moving average, effectively smooths out the inherent volatility of individual NFT sales to highlight underlying price trends in the CryptoPunks market. As observed in the provided results, the `moving_average_usd_price` for the depicted period (January 2022) generally hovers around the $200,000 USD mark. This consistency in the moving average suggests a period of relative stability in the average valuation of CryptoPunks based on recent transaction activity, offering a clearer signal of immediate market sentiment and potential price trajectory than isolated high or low sales.
-
-<h1></h1>
-  
-
-<h3>4. Determination of average sale prices for each NFT name</h3>
-
-<h1></h1>
-
-This query computes the average USD sales price for each unique CryptoPunk NFT, listing them from the most expensive average to the least.
- 
-<br>
-
-<b>QUERY</b> 
-
-```
+```sql
 /*Determination of average sale prices for each NFT name. Sort descending. Name the average column as average_price.*/
 SELECT 
 	name,
@@ -159,31 +148,27 @@ ORDER BY
 	average_price DESC;
 ```
 
-<br>
+**Result (top 5)**
 
-<b>RESULTS</b>
+| Rank | Punk | Average sale price |
+|---|---|---|
+| 1 | **CryptoPunk #4156** | **$5,551,175** |
+| 2 | CryptoPunk #6275 | $4,568,500 |
+| 3 | CryptoPunk #7804 | $3,770,655 |
+| 4 | CryptoPunk #3100 | $3,770,655 |
+| 5 | CryptoPunk #8857 | $3,210,128 |
 
-View query results: [<b>HERE</b>](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Images/AVG%20Sales%20Prices%20by%20name.png)
+<img src="../Images/AVG%20Sales%20Prices%20by%20name.png" width="700" alt="Query result: average sale price by punk">
 
-<br>
+**Insight:** Four of the top five punks by average price also appear among Q2's record sales. For #4156, #3100, and #7804, the average is about half the record price, so each also sold at least once for far less — a sign of how fast values rose in 2021.
 
-<b>INSIGHT</b> 
+---
 
-This analysis provides a crucial long-term valuation perspective by calculating the average USD sale price for each individual CryptoPunk (`name`). As revealed by the results, certain CryptoPunks consistently command exceptionally high average prices, with `CryptoPunk #7078` leading at over $2.8 million USD, and several others frequently exceeding the $2 million mark. This substantial difference in average valuation highlights that perceived rarity, unique traits, or historical significance translate into sustained higher market demand and pricing for specific NFTs within the collection, offering vital insights into what attributes drive consistent value over time.
+## Q5. How do sales vary by day of the week?
 
-<h1></h1>
-  
-<h3>5. Analysis of sales volume, average ETH price, and USD price by day of the week</h3>
+**Status:** ⚠️ Rerun needed — `DAYOFWEEK()` runs on the misread dates, so the weekdays are wrong.
 
-<h1></h1>
-
-This query aggregates the number of sales and the average ETH price per transaction for each day of the week, ordering the results by the count of sales from lowest to highest.
- 
-<br>
-
-<b>QUERY</b> 
-
-```
+```sql
 /*Analysis of sales volume, average ETH price, and USD Price by day of the week.
  * Order by the count of transactions in ascending order.
  */
@@ -210,35 +195,17 @@ ORDER BY
 	number_of_sales ASC;
 ```
 
-<br>
+<img src="../Images/Sales%20Volume%20%26%20Average%20ETH%20Price%20%26%20USD%20Price.png" width="700" alt="Query result: sales by day of the week">
 
-<b>RESULTS</b>
+**What the output shows:** counts from 813 (Thursday) to 1,262 (Monday), and average prices of ~$86K–$112K. The counts add up to **7,102 sales, not 19,920**, so this query ran on a partial table, and the weekday labels come from misread dates. **No weekday conclusions should be drawn until it's rerun.**
 
-View query results: [<b>HERE</b>](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Images/Sales%20Volume%20%26%20Average%20ETH%20Price%20%26%20USD%20Price.png)
+---
 
-<br>
+## Q6. Can each sale be summarized in one sentence?
 
-<b>INSIGHT</b> 
+**Status:** ✅ Reliable
 
-This analysis segmenting sales activity by the day of the week offers valuable insights into the CryptoPunks market's cyclical behavior. The results indicate a discernible pattern in trading volume: 
-<b>Sundays consistently exhibit the lowest number of sales (2,490 transactions), with activity progressively increasing throughout the week to peak on Thursdays (3,156 transactions).</b> 
- 
-Despite this notable variation in daily transaction volume, <b>the average ETH and USD prices for CryptoPunks remain remarkably stable across all days</b>, fluctuating within a tight range (e.g., average USD price holds consistently around $173,000 to $183,000). This suggests that while market participants may prefer to engage more actively mid-week, these daily volume shifts do not significantly impact the underlying average valuation of CryptoPunks, pointing to a relatively stable pricing baseline regardless of daily transaction intensity.
-
-<h1></h1>
-  
-<h3>6. Construction of a descriptive summary for each transaction</h3>
-
-<h1></h1>
-
-This query constructs a human-readable summary sentence for each NFT sale, detailing the NFT name, sale price in USD, buyer, seller, and date.
- 
-<br>
-
-<b>QUERY</b> 
-
-```
-
+```sql
 /*Construction of a descriptive summary for each transaction.*/
 SELECT
 	CONCAT(
@@ -251,32 +218,17 @@ FROM
 	cryptopunkdata;
 ```
 
-<br>
+<img src="../Images/Descriptive%20Summary%20for%20Each%20Transaction.png" width="700" alt="Query result: one-sentence summary for each sale">
 
-<b>RESULTS</b>
+**Insight:** `CONCAT` turns each row into a readable sentence (e.g., *"CryptoPunk #2354 was sold for $204,075.00 to 0xc66d… from 0x60e2… on …"*), which is useful for reports and audit trails. The output also reveals **$0 transfers**, such as sales to the `0x000…` address, which should be excluded from price statistics.
 
-View query results: [<b>HERE</b>](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Images/Descriptive%20Summary%20for%20Each%20Transaction.png)
+---
 
+## Q7. What did one specific wallet buy?
 
-<br>
+**Status:** ✅ Reliable (dates in the output are misread)
 
-<b>INSIGHT</b> 
-
-This descriptive summary provides a crucial statistical overview of individual transactions, powerfully illustrating the inherent volatility and extremely skewed value distribution within the CryptoPunks market. For `usd_price`, the data reveals a <b>massive range from a mere $181 to an astonishing $23.7 million</b>, with an average (mean) of approximately <b>$177,358</b>. However, the <b>median price is significantly lower at $55,776</b>, and the extremely high standard deviation (~$405,108) starkly highlights that the market is heavily skewed by a small number of <b>ultra-high-value outlier transactions</b>. This confirms that while the majority of CryptoPunks trade at more modest prices, a select few command astronomical sums, fundamentally elevating and distorting the overall average. Similar patterns of extreme range and high standard deviation are observed for eth_price, underscoring the market's high volatility, while token_id distribution reflects broad activity across the collection.
-
-<h1></h1>
-  
-<h3>7. Creation of a dedicated view for purchases made by a specific wallet address</h3>
-
-<h1></h1>
-
-This statement creates a SQL view named `1919_purchases` that encapsulates all transaction data where the specified wallet address (`0x1919db36ca2fa2e15f9000fd9cdc2edcf863e685`) acted as the buyer.
- 
-<br>
-
-<b>QUERY</b> 
-
-```
+```sql
 /*Creation of a view called "1919_purchases" and contains any sales where
  * "0x1919db36ca2fa2e15f9000fd9cdc2edcf863e685" was the buyer. */
 CREATE VIEW 1919_purchases AS
@@ -285,42 +237,22 @@ WHERE
 	buyer_address = '0x1919db36ca2fa2e15f9000fd9cdc2edcf863e685';
 ```
 
-<br>
-
-<b>To see new View called "1919_purchases:</b>
-
-<br>
-
-```
+```sql
 /*To show 1919_purchases view in the current database.*/
 SELECT * FROM 1919_purchases;
 ```
-<br>
 
-<b>RESULTS</b>
+<img src="../Images/Creation%20of%20View.png" width="700" alt="Query result: purchases by wallet 0x1919…">
 
-View query results: [<b>HERE</b>](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Images/Creation%20of%20View.png)
+**Insight:** A view saves a reusable filter, here every purchase by wallet `0x1919db…f863e685`. The output shows a **very active buyer**, repeatedly paying 60–300 ETH ($189K to over $1.2M) per punk. Views like this make it easy to study whale behavior without rewriting the filter. *(The `day` column in this output also shows the misread years.)*
 
+---
 
-<br>
+## Q8. What were each punk's highest and lowest prices?
 
-<b>INSIGHT</b> 
+**Status:** ✅ Reliable
 
-Views are crucial for focusing exploration on specific subsets of data without modifying the original table. This view allows for easy and repeatable analysis of a particular high-activity buyer's purchasing patterns, which can reveal their investment strategy, preferred NFTs, or overall market impact.
-
-<h1></h1>
-  
-<h3>8. Comparative analysis of highest and lowest sale prices for each NFT</h3>
-
-<h1></h1>
-
-This query combines two result sets: one showing the highest USD price for each unique NFT (labeled 'highest'), and another showing the lowest USD price for each unique NFT (labeled 'lowest'), then orders them by NFT name and status.
-
-<br>
-
-<b>QUERY</b>
-
-```
+```sql
 /*Comparative analysis of highest and lowest sale prices for each NFT.
  * Formatted with commas and always 2 decimal places. */
 SELECT 
@@ -344,32 +276,17 @@ ORDER BY
 	name ASC, status ASC;
 ```
 
-<br>
+<img src="../Images/Comparative%20analysis%20of%20highest%20%26%20lowest%20sale%20price.png" width="700" alt="Query result: highest and lowest price per punk">
 
-<b>RESULTS</b>
+**Insight:** `UNION ALL` stacks each punk's maximum and minimum into one list. Some punks sold only once (same high and low), while others show wide swings — for example, **CryptoPunk #1000 ranged from $3,349 to $112,616**, more than 33×. The output also confirms **$0 sales** (CryptoPunk #0), so the market's true price floor is distorted by transfers.
 
-View query results: [<b>HERE</b>](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Images/Comparative%20analysis%20of%20highest%20%26%20lowest%20sale%20price.png)
+---
 
+## Q9. Which punk sold most each month?
 
-<br>
+**Status:** ⚠️ Rerun needed — the query includes a date-cleaning step, but the stored dates were already misread on import, so the months in the output are wrong.
 
-<b>INSIGHT</b> 
-
-This comparative analysis starkly illustrates the <b>immense and unprecedented range of valuations</b> within the CryptoPunks market. It reveals a colossal disparity, from the single <b>highest recorded sale of $23.7 million USD</b> to the <b>lowest transaction price of just $181.36 USD</b>. This extreme difference, spanning multiple orders of magnitude, powerfully underscores the highly speculative, fragmented, and bifurcated nature of the NFT ecosystem. While a select few rare or historically significant CryptoPunks command astronomical sums, entry points can be remarkably low, highlighting both the enormous potential for capital appreciation and the market's accessibility at its base. This vast price spectrum is a defining characteristic of digital assets where scarcity, provenance, and community perception drive valuations to unprecedented highs.
-
-<h1></h1>
-  
-<h3>9. Identification of the most sold NFT each month/year and its associated price</h3>
-
-<h1></h1>
-
-This multi-step query first cleans the `day` column to ensure consistent date formatting, handling potential variations or errors in the original data. It then proceeds to aggregate the sales data, calculating the total sales count and average USD price for each NFT (`name`) within each month-year (`YYYY-MM`). Subsequently, it uses a ranking function (`ROW_NUMBER()`) to identify the single most frequently sold NFT for every given month and year, selecting the NFT with the highest sales count (tie-breaking alphabetically by NFT name). The final output includes the month-year, the NFT's name, its total sales count for that month, and its average sale price in USD (formatted with thousands separators and two decimal places).
- 
-<br>
-
-<b>QUERY</b> 
-
-```
+```sql
 /*Without comments
 *Identification of the most sold NFT each month / year combination?*/
 
@@ -437,11 +354,10 @@ ORDER BY
 	sale_month_year ASC; 
 ```
 
-<br>
+<details>
+<summary>Show the fully commented version</summary>
 
-<b>More Detailed QUERY with Comments</b>
-
-```
+```sql
 /*Identification of the most sold NFT each month / year combination?
  * What was the name and the price in USD?
  * Order in chronological format
@@ -522,32 +438,19 @@ ORDER BY
 	sale_month_year ASC;  -- Ensures the final results are in chronological order by month-year	
 ```
 
+</details>
 
-<br>
+<img src="../Images/Multiple%20CTE%20Most%20Sold%20NFT%20Each%20Month.png" width="700" alt="Query result: most-sold punk each month">
 
-<b>RESULTS</b>
+**Insight:** This is the most advanced query in the project: three CTEs that **clean dates → aggregate by month → rank with `ROW_NUMBER()`**, then keep the top punk per month. The output shows top punks selling **1 to 4 times in a month**, so some punks did change hands repeatedly. Because the month labels come from misread dates, rerun this after the fix to see which punks were most traded each real month.
 
-View query results: [<b>HERE</b>](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Images/Multiple%20CTE%20Most%20Sold%20NFT%20Each%20Month.png)
+---
 
-<br>
+## Q10. What is the total sales volume by month?
 
-<b>INSIGHT</b> 
+**Status:** ⚠️ Rerun needed — misread dates, and months sort alphabetically.
 
-This analysis tracks the "most sold" CryptoPunk for each month, revealing unique insights into market liquidity and evolving preferences. A crucial observation from the results is that for nearly all months in the dataset, the `sales_count_in_month` for the "most sold" NFT is consistently 1. This indicates that it is <b>highly uncommon for a single CryptoPunk token to be traded multiple times within the same calendar month</b>; instead, the "most sold" effectively represents an NFT that saw at least one transaction in that specific month (with alphabetical tie-breaking).
-
-<h1></h1>
-  
-<h3>10. Calculation of total monthly sales volume</h3>
-
-<h1></h1>
-
-This query calculates the total sales volume in USD for each month and year, rounding the sum to the nearest hundred dollars.
- 
-<br>
-
-<b>QUERY</b> 
-
-```
+```sql
 /*Calculation of total montly sales volume*/
 SELECT
 	DATE_FORMAT(day,'%Y-%M') AS month_year,
@@ -560,17 +463,63 @@ ORDER BY
 	month_year ASC;
 ```
 
-<br>
+<img src="../Images/Calculation%20of%20Total%20Volume.png" width="700" alt="Query result: monthly sales volume">
 
-<b>RESULTS</b>
+**What went wrong:** the output shows months like *"2001-April"* and *"2001-August."* Two separate issues:
+1. **Wrong years:** "2001" is really January (the misread date issue).
+2. **Wrong order:** `'%Y-%M'` returns month *names*, so April sorts before January. Use `'%Y-%m'` (month numbers) instead.
 
-View query results: [<b>HERE</b>](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Images/Calculation%20of%20Total%20Volume.png)
+---
 
-<br>
+## Recommended Fixes
 
-<b>INSIGHT</b> 
+**1. Re-import the data with the date as text, then convert it properly.**
 
-This calculation of total trading volume provides a macro-level view of the CryptoPunks market's immense economic scale. The results reveal an astounding <b>total volume of 1,352,495.17 ETH</b> and over <b>$3.53 billion USD</b> exchanged across all transactions in the dataset. These colossal figures underscore the profound financial activity and deep liquidity that characterize the CryptoPunks ecosystem, reinforcing its status as a significant asset class within the broader NFT and cryptocurrency markets. This cumulative value is a powerful testament to the sustained high demand and perceived worth of this collection over time, reflecting its considerable economic impact.
+```sql
+-- After loading `day` as VARCHAR, add a real date column
+ALTER TABLE cryptopunkdata ADD COLUMN sale_date DATE;
 
-<h1></h1>
-  
+UPDATE cryptopunkdata
+SET sale_date = STR_TO_DATE(day, '%m/%d/%y');   -- '12/09/21' → 2021-12-09
+```
+
+**2. Use `sale_date` everywhere dates matter.**
+
+```sql
+-- Q3: moving average in true time order
+SELECT name, ROUND(usd_price) AS usd_price,
+       ROUND(AVG(usd_price) OVER (ORDER BY sale_date, utc_timestamp
+             ROWS BETWEEN 49 PRECEDING AND CURRENT ROW)) AS moving_avg_usd
+FROM cryptopunkdata
+ORDER BY sale_date, utc_timestamp;
+
+-- Q5: day of week
+SELECT DAYNAME(sale_date) AS day_of_week,
+       COUNT(*) AS number_of_sales,
+       ROUND(AVG(usd_price), 2) AS avg_usd_price
+FROM cryptopunkdata
+GROUP BY day_of_week
+ORDER BY number_of_sales;
+
+-- Q10: monthly volume, in calendar order
+SELECT DATE_FORMAT(sale_date, '%Y-%m') AS month,
+       ROUND(SUM(usd_price), -2) AS total_volume_usd
+FROM cryptopunkdata
+GROUP BY month
+ORDER BY month;
+```
+
+**3. Exclude $0 transfers from price statistics, and add a summary query.**
+
+```sql
+SELECT COUNT(*)                 AS paid_sales,
+       ROUND(SUM(usd_price))    AS total_volume_usd,
+       ROUND(AVG(usd_price))    AS mean_price,
+       ROUND(MIN(usd_price), 2) AS min_price,
+       ROUND(MAX(usd_price))    AS max_price,
+       ROUND(STDDEV(usd_price)) AS std_dev
+FROM cryptopunkdata
+WHERE usd_price > 0;
+```
+
+**4. Check the time column too.** `utc_timestamp` shows `00:00:00` for every row in Q7's output, so the time of day may also have been lost on import.
