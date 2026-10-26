@@ -1,81 +1,157 @@
-# Cryptopunks-NFT-Analysis-Project
+<div align="center">
 
-<h2>Table of Contents</h2>
+# 🖼️ CryptoPunks NFT Market Analysis
+### How big, volatile, and concentrated is the CryptoPunks market? A SQL deep dive into 19,920 sales
 
-- [<b>Project Overview</b>](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/README.md#project-overview)
-- [<b>Skills Demonstrated</b>](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/README.md#skills-demonstrated)
-- [<b>Key Analyses Performed</b>](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/README.md#key-analyses-performed)
-- [<b>Dataset</b>](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/README.md#dataset)
-- [<b>How to Use This Repository</b>](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/README.md#how-to-use-this-repository)
-- [<b>Results & Queries</b>](https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project/blob/main/Results/CryptoPunks%20NFT%20Analysis%20Report.md)
+**SQL · MySQL · DBeaver** · Completed July 2025
 
-<h1></h1>
+[![Results](https://img.shields.io/badge/Queries_&_Results-Read-2EA44F?style=flat&logo=github&logoColor=white)](Results/CryptoPunks%20NFT%20Analysis%20Report.md)
+[![Data Portfolio](https://img.shields.io/badge/Data_Portfolio-View-6E40C9?style=flat&logo=github&logoColor=white)](https://github.com/LashawnFofung/Data-Analysis-Portfolio)
 
-<h2>Project Overview</h2>
+</div>
 
-A NFT (Non-Fungible Token) is a type of digital asset that represents ownership of a unique item or a piece of content on a blockchain. NFTs, as unique digital assets on the blockchain, have rapidly emerged as a prominent technology, with billions of dollars transacted annually. While the long-term future and regulatory landscape of NFTs remain uncertain, the inherent transparency of blockchain technology means all transactions are publicly recorded, providing a rich dataset for analysis.
+---
 
-This project delves into the sales history of CryptoPunks, where each record represents a distinct NFT sale, capturing details such as buyer and seller addresses, transaction prices in ETH and USD, sale dates and times, NFT IDs, transaction hashes, and NFT names.
+## Contents
+[TL;DR](#tldr) · [Background](#background) · [Dataset](#dataset) · [Key Findings](#key-findings) · [Questions Answered](#questions-answered) · [SQL Techniques](#sql-techniques) · [Data Notes & Next Steps](#data-notes--next-steps) · [Files](#files)
 
-<h1></h1>
+---
 
-<h2>Skills Demonstrated</h2>
+## TL;DR
 
-- <b>Data Analysis using SQL:</b> Proficiently querying and manipulating large datasets to extract meaningful insights.
-- <b>Aggregation and Summary Functions:</b> Utilizing SQL's powerful aggregation capabilities (e.g., `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`) and window functions to summarize and analyze data effectively.
-- <b>Date and Time Functions:</b> Extracting and analyzing trends based on various time granularities (e.g., daily, monthly, day of the week).
-- <b>Data Transformation:</b> Creating new derived columns and manipulating existing data for enhanced analysis.
-- <b>View Creation:</b> Defining logical views for simplified access to frequently used or derived datasets.
-- <b>Subqueries and Joins:</b> Combining data from different perspectives to answer complex analytical questions.
+| | |
+|---|---|
+| **Question** | How big, volatile, and concentrated is the market for CryptoPunks, one of the best-known NFT collections? |
+| **Data** | 19,920 CryptoPunks sales with prices in ETH and USD, buyers, sellers, and dates |
+| **Headline** | **About $3.53B** traded. The **mean sale (~$177K) is more than 3× the median (~$56K)**: a few huge sales distort the "average." |
+| **Top sale** | **CryptoPunk #5822 at ~$23.7M** |
+| **Skills** | Aggregations, window functions (moving average, `ROW_NUMBER`), multi-step CTEs, date cleaning, views, `UNION ALL`, `CASE` |
 
-<h1></h1>
+---
 
-<h2>Key Analyses Performed</h2>
+## Background
 
-This project addresses a series of analytical questions, including:
-- Total number of sales within the specified period.
-- Identification of the top 5 most expensive transactions by USD price.
-- Calculation of a moving average of USD prices to observe price trends.
-- Determination of average sale prices for each NFT name.
-- Analysis of sales volume and average ETH price by day of the week.
-- Construction of a descriptive summary for each transaction.
-- Creation of a dedicated view for purchases made by a specific wallet address.
-- Comparative analysis of highest and lowest sale prices for each NFT.
-- Identification of the most sold NFT each month/year and its associated price.
-- Calculation of total monthly sales volume.
+An **NFT (non-fungible token)** is a digital asset that records ownership of a unique item on a blockchain. **CryptoPunks** is a collection of 10,000 unique pixel-art characters, each numbered (for example, *CryptoPunk #5822*).
 
-<h1></h1>
+Because every blockchain sale is public, NFT markets produce rich, transparent data. This project uses SQL to measure the size of the CryptoPunks market, how prices are distributed, and how often individual punks trade.
 
-<h2>Dataset</h2>
+---
 
-- <i>Rows:</i> `19,920`
-- <i>Columns:</i> `9`
-- <i>File size:</i> `3.9MB`
+## Dataset
 
-The dataset used for this analysis comprises real-world CryptoPunks sales data from January 1st, 2018, to December 31st, 2021. The table includes the following columns:
+| | |
+|---|---|
+| **Rows** | 19,920 sales |
+| **Columns** | 9 |
+| **Period** | Sales from January 2018 (see [Data Notes](#data-notes--next-steps) on the end date) |
 
-| Column Name      | Description                                     |
-| :--------------- | :---------------------------------------------- |
-| `buyer_address`  | The blockchain address of the NFT buyer.        |
-| `eth_price`      | The price of the NFT sale in Ethereum (ETH).    |
-| `usd_price`      | The price of the NFT sale in US Dollars (USD).  |
-| `seller_address` | The blockchain address of the NFT seller.       |
-| `day`           | The date of the NFT sale.                       |
-| `utc_timestamp`           | The time of the NFT sale.                       |
-| `token_ID`         | The unique identifier for the CryptoPunk NFT.   |
-| `transaction_hash` | The unique hash of the blockchain transaction.  |
-| `name`       | The name or specific identifier of the NFT (e.g., "CryptoPunk #1234"). |
+| Column | Description |
+|---|---|
+| `buyer_address` | Buyer's blockchain wallet address |
+| `seller_address` | Seller's blockchain wallet address |
+| `eth_price` | Sale price in Ethereum (ETH) |
+| `usd_price` | Sale price in US dollars |
+| `day` | Sale date (stored as text, MM/DD/YY) |
+| `utc_timestamp` | Sale time (UTC) |
+| `token_id` | The punk's unique ID |
+| `transaction_hash` | Unique blockchain transaction ID |
+| `name` | The punk's name, e.g., "CryptoPunk #1234" |
 
-<h1></h1>
-  
-<h2>How to Use This Repository</h2>
+---
 
-This repository contains SQL scripts that can be executed against a database containing the CryptoPunks sales data. Each script corresponds to a specific analytical question or task outlined above.
-- <b>1. Clone the repository:</b>
-  ```bash
-  git clone https://github.com/LashawnFofung/Cryptopunks-NFT-Analysis-Project.git
-  ```
-- <b>2. Set up your database:</b> Ensure you have a SQL database (e.g., PostgreSQL, MySQL, SQL Server) configured and the CryptoPunks sales data loaded into a table with the specified schema.
-- <b>3. Execute SQL scripts:</b> Run the SQL files provided in the repository against your database to replicate the analyses.
+## Key Findings
 
-Feel free to explore the SQL queries and adapt them for further analysis or different datasets.
+### 💰 A multi-billion-dollar market
+- **About $3.53 billion** (1.35 million ETH) changed hands across 19,920 sales.
+
+### 📊 Prices are extremely skewed
+| Measure | Value |
+|---|---|
+| Mean sale | ~$177,358 |
+| **Median sale** | **~$55,776** |
+| Highest sale | ~$23.7M |
+| Standard deviation | ~$405,108 |
+
+The mean is more than **3× the median**, so the "average" price is misleading: a small number of record sales pull it up. The median is a better measure of a typical sale.
+
+### 🏆 A few punks command extreme prices
+| Rank | Punk | Sale price |
+|---|---|---|
+| 1 | **CryptoPunk #5822** | **~$23.7M** |
+| 2 | CryptoPunk #5577 | ~$7.82M |
+| 3 | CryptoPunk #3100 | ~$7.58M |
+
+- Some punks consistently sell high: **CryptoPunk #7078** averages over **$2.8M** per sale.
+
+### 🔁 Individual punks rarely trade often
+- In nearly every month, the most-traded punk sold **only once**. Owners tend to hold rather than flip, so the market is broad but individual tokens are illiquid.
+
+---
+
+## Questions Answered
+
+All queries, results, and screenshots are in the **[Queries & Results report](Results/CryptoPunks%20NFT%20Analysis%20Report.md)**.
+
+| # | Question | Technique |
+|---|---|---|
+| 1 | How many sales are in the dataset? | `COUNT` |
+| 2 | What were the 5 most expensive sales? | `ORDER BY` · `LIMIT` |
+| 3 | What's the 50-sale moving average price? | Window function (`AVG … OVER … ROWS BETWEEN`) |
+| 4 | What's each punk's average sale price? | `GROUP BY` · `AVG` |
+| 5 | How do volume and price vary by day of the week? | `CASE` · `DAYOFWEEK` |
+| 6 | Can each sale be summarized in one sentence? | `CONCAT` · `FORMAT` |
+| 7 | What did one specific wallet buy? | `CREATE VIEW` |
+| 8 | What were each punk's highest and lowest prices? | `MAX` / `MIN` · `UNION ALL` |
+| 9 | Which punk sold most each month? | Multi-step CTE · date cleaning · `ROW_NUMBER` |
+| 10 | What's the total sales volume by month? | `DATE_FORMAT` · `SUM` |
+
+---
+
+## SQL Techniques
+
+| Technique | Where |
+|---|---|
+| Aggregations (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`) | Q1, Q4, Q8, Q10 |
+| Window functions (`AVG … OVER`, `ROW_NUMBER`) | Q3, Q9 |
+| Common table expressions (3-step CTE) | Q9 |
+| Date cleaning (`STR_TO_DATE` across mixed formats) | Q9 |
+| Conditional logic (`CASE`) | Q5, Q9 |
+| Views (`CREATE VIEW`) | Q7 |
+| Set operations (`UNION ALL`) | Q8 |
+| String building (`CONCAT`, `FORMAT`) | Q6 |
+
+---
+
+## Data Notes & Next Steps
+
+Reviewing the outputs turned up issues worth fixing, which are a normal part of working with real-world data:
+
+| Issue | Effect | Fix |
+|---|---|---|
+| **`day` is stored as text (MM/DD/YY)** | Queries that use it directly misread the dates. The monthly volume output shows years like "2001" and "2002," which are really months. Day-of-week (Q5) and the moving-average order (Q3) are affected too. | Convert once with `STR_TO_DATE(day, '%m/%d/%y')`, as Q9 already does, and use that clean date in every query |
+| **Monthly volume sorts alphabetically** | `'%Y-%M'` gives month *names*, so April sorts before January | Group and sort by `'%Y-%m'` (month numbers) |
+| **Some sales are $0** | Zero-price transfers (some to the 0x000… address) pull down averages and minimums | Filter `usd_price > 0` for price statistics |
+| **End date** | The README listed 2018–2021, but the record #5822 sale is widely reported as February 2022, and Q3's write-up mentions January 2022 | Confirm the date range once dates are cleaned |
+| **Data file** | `Data/cryptopunkdata.csv` in this repo is empty | Re-upload the CSV so others can reproduce the analysis |
+
+Findings above that don't depend on dates (totals, price distribution, top sales, and per-punk averages) are unaffected. Day-of-week and monthly trends will be added once the date fix is applied.
+
+---
+
+## Files
+
+| Folder | What's inside |
+|---|---|
+| [`Results/`](Results) | The full report: each question, its SQL, the result, and the insight |
+| [`Images/`](Images) | Screenshots of each query and its output |
+| [`Data/`](Data) | `cryptopunkdata.csv` (needs re-upload) |
+
+**To reproduce:** load the CSV into MySQL as a table named `cryptopunkdata`, then run the queries from the [results report](Results/CryptoPunks%20NFT%20Analysis%20Report.md).
+
+**Tools:** MySQL · DBeaver
+
+<div align="center">
+
+**Lashawn Fofung** · Technical Product Manager · [LinkedIn](https://www.linkedin.com/in/lashawnfofung/) · [Data Portfolio](https://github.com/LashawnFofung/Data-Analysis-Portfolio) · [All Projects](https://github.com/LashawnFofung/LashawnFofung-Portfolio)
+
+</div>
