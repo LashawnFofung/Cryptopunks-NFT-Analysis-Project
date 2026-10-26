@@ -1,7 +1,7 @@
 <div align="center">
 
 # 🖼️ CryptoPunks NFT Market Analysis
-### How big, volatile, and concentrated is the CryptoPunks market? A SQL deep dive into 19,920 sales
+### A SQL deep dive into 19,920 sales of one of the best-known NFT collections
 
 **SQL · MySQL · DBeaver** · Completed July 2025
 
@@ -23,15 +23,15 @@
 |---|---|
 | **Question** | How big, volatile, and concentrated is the market for CryptoPunks, one of the best-known NFT collections? |
 | **Data** | 19,920 CryptoPunks sales with prices in ETH and USD, buyers, sellers, and dates |
-| **Headline** | **About $3.53B** traded. The **mean sale (~$177K) is more than 3× the median (~$56K)**: a few huge sales distort the "average." |
-| **Top sale** | **CryptoPunk #5822 at ~$23.7M** |
+| **Headline** | Prices range from **$0 to $11.1M**, and all five record sales came in **2021**, at the height of the NFT boom |
+| **Top sale** | **CryptoPunk #4156 at ~$11.1M** (2,500 ETH, December 2021) |
 | **Skills** | Aggregations, window functions (moving average, `ROW_NUMBER`), multi-step CTEs, date cleaning, views, `UNION ALL`, `CASE` |
 
 ---
 
 ## Background
 
-An **NFT (non-fungible token)** is a digital asset that records ownership of a unique item on a blockchain. **CryptoPunks** is a collection of 10,000 unique pixel-art characters, each numbered (for example, *CryptoPunk #5822*).
+An **NFT (non-fungible token)** is a digital asset that records ownership of a unique item on a blockchain. **CryptoPunks** is a collection of 10,000 unique pixel-art characters, each numbered (for example, *CryptoPunk #4156*).
 
 Because every blockchain sale is public, NFT markets produce rich, transparent data. This project uses SQL to measure the size of the CryptoPunks market, how prices are distributed, and how often individual punks trade.
 
@@ -61,30 +61,28 @@ Because every blockchain sale is public, NFT markets produce rich, transparent d
 
 ## Key Findings
 
-### 💰 A multi-billion-dollar market
-- **About $3.53 billion** (1.35 million ETH) changed hands across 19,920 sales.
+*From the query screenshots in [`Images/`](Images). See the [results report](Results/CryptoPunks%20NFT%20Analysis%20Report.md) for details.*
 
-### 📊 Prices are extremely skewed
-| Measure | Value |
-|---|---|
-| Mean sale | ~$177,358 |
-| **Median sale** | **~$55,776** |
-| Highest sale | ~$23.7M |
-| Standard deviation | ~$405,108 |
+### 🏆 Record sales all came in 2021
+| Rank | Punk | Price (ETH) | Price (USD) | Date |
+|---|---|---|---|---|
+| 1 | **CryptoPunk #4156** | 2,500 | **~$11.1M** | Dec 9, 2021 |
+| 2 | CryptoPunk #3100 | 4,200 | ~$7.54M | Mar 11, 2021 |
+| 3 | CryptoPunk #7804 | 4,200 | ~$7.54M | Mar 11, 2021 |
+| 4 | CryptoPunk #8857 | 2,000 | ~$6.42M | Sep 11, 2021 |
+| 5 | CryptoPunk #5217 | 2,250 | ~$5.36M | Jul 30, 2021 |
 
-The mean is more than **3× the median**, so the "average" price is misleading: a small number of record sales pull it up. The median is a better measure of a typical sale.
+- **ETH and USD tell different stories.** #3100 and #7804 sold for the most ETH, but #4156 tops the list in dollars because ETH was worth more by December.
 
-### 🏆 A few punks command extreme prices
-| Rank | Punk | Sale price |
-|---|---|---|
-| 1 | **CryptoPunk #5822** | **~$23.7M** |
-| 2 | CryptoPunk #5577 | ~$7.82M |
-| 3 | CryptoPunk #3100 | ~$7.58M |
+### 💎 A few punks hold extreme value
+- **Highest average sale price:** CryptoPunk #4156 at ~$5.55M, then #6275 at ~$4.57M.
+- **Prices range from $0 to $11.1M.** Some punks swing widely; for example, CryptoPunk #1000 sold for anywhere from ~$3,349 to ~$112,616.
 
-- Some punks consistently sell high: **CryptoPunk #7078** averages over **$2.8M** per sale.
+### 🐋 Whales are visible in the data
+- A view of one wallet's purchases shows a buyer repeatedly paying **60–300 ETH (about $189K to $1.2M+)** per punk.
 
-### 🔁 Individual punks rarely trade often
-- In nearly every month, the most-traded punk sold **only once**. Owners tend to hold rather than flip, so the market is broad but individual tokens are illiquid.
+### ⏳ Time-based trends are pending
+- Day-of-week, monthly volume, and moving-average results need a rerun after fixing how dates were imported (see below).
 
 ---
 
@@ -128,13 +126,14 @@ Reviewing the outputs turned up issues worth fixing, which are a normal part of 
 
 | Issue | Effect | Fix |
 |---|---|---|
-| **`day` is stored as text (MM/DD/YY)** | Queries that use it directly misread the dates. The monthly volume output shows years like "2001" and "2002," which are really months. Day-of-week (Q5) and the moving-average order (Q3) are affected too. | Convert once with `STR_TO_DATE(day, '%m/%d/%y')`, as Q9 already does, and use that clean date in every query |
+| **Dates were misread on import** | The source dates are MM/DD/YY text, but MySQL read them as YY/MM/DD, so `12/09/21` became 2012-09-21. Outputs show years like 2001–2012, which are really months. Q3, Q5, Q9, and Q10 are affected. | Re-import `day` as text, then convert with `STR_TO_DATE(day, '%m/%d/%y')` |
 | **Monthly volume sorts alphabetically** | `'%Y-%M'` gives month *names*, so April sorts before January | Group and sort by `'%Y-%m'` (month numbers) |
 | **Some sales are $0** | Zero-price transfers (some to the 0x000… address) pull down averages and minimums | Filter `usd_price > 0` for price statistics |
-| **End date** | The README listed 2018–2021, but the record #5822 sale is widely reported as February 2022, and Q3's write-up mentions January 2022 | Confirm the date range once dates are cleaned |
+| **Partial table in Q5** | The day-of-week counts add up to 7,102 sales, not 19,920 | Rerun on the full table |
+| **Date range** | Some misread dates decode to early 2022, so the data may extend past 2021 | Confirm the date range once dates are cleaned |
 | **Data file** | `Data/cryptopunkdata.csv` in this repo is empty | Re-upload the CSV so others can reproduce the analysis |
 
-Findings above that don't depend on dates (totals, price distribution, top sales, and per-punk averages) are unaffected. Day-of-week and monthly trends will be added once the date fix is applied.
+Findings that don't depend on dates (sales count, top sales, and per-punk prices) are unaffected. The [results report](Results/CryptoPunks%20NFT%20Analysis%20Report.md) includes corrected queries for the rest.
 
 ---
 
