@@ -1,7 +1,6 @@
-<div align="center">
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/readme-header-dark.svg"><img src="assets/readme/readme-header-light.svg" width="880" alt="NFT Market Analysis: a SQL deep dive into 19,920 sales."></picture></p>
 
-# 🖼️ CryptoPunks NFT Market Analysis
-### A SQL deep dive into 19,920 sales of one of the best-known NFT collections
+<div align="center">
 
 **SQL · MySQL · DBeaver** · Completed July 2025
 
@@ -9,6 +8,25 @@
 [![Data Portfolio](https://img.shields.io/badge/Data_Portfolio-View-6E40C9?style=flat&logo=github&logoColor=white)](https://github.com/LashawnFofung/Data-Analysis-Portfolio)
 
 </div>
+
+## Quick Tour
+
+Dark blue cards are findings. Light blue cards are method and next steps.
+
+<table>
+<tr>
+<td><a href="#-record-sales-all-came-in-2021"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/card-01-record-sales-dark.svg"><img src="assets/readme/card-01-record-sales-light.svg" width="420" alt="Record Sales: All five came in 2021. Finding."></picture></a></td>
+<td><a href="#-a-few-punks-hold-extreme-value"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/card-02-extreme-value-dark.svg"><img src="assets/readme/card-02-extreme-value-light.svg" width="420" alt="Extreme Value: A few hold most of it. Finding."></picture></a></td>
+</tr>
+<tr>
+<td><a href="#-whales-are-visible-in-the-data"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/card-03-whales-in-the-data-dark.svg"><img src="assets/readme/card-03-whales-in-the-data-light.svg" width="420" alt="Whales In The Data: Big buyers are visible. Finding."></picture></a></td>
+<td><a href="#-time-based-trends-are-pending"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/card-04-time-trends-dark.svg"><img src="assets/readme/card-04-time-trends-light.svg" width="420" alt="Time Trends: Pending: next step. Next."></picture></a></td>
+</tr>
+<tr>
+<td><a href="#sql-techniques"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/card-05-sql-techniques-dark.svg"><img src="assets/readme/card-05-sql-techniques-light.svg" width="420" alt="SQL Techniques: Window functions, CTEs, views. SQL."></picture></a></td>
+<td><a href="#data-notes--next-steps"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/card-06-data-notes-dark.svg"><img src="assets/readme/card-06-data-notes-light.svg" width="420" alt="Data Notes: Date cleaning and next steps. SQL."></picture></a></td>
+</tr>
+</table>
 
 ---
 
@@ -154,3 +172,7 @@ Findings that don't depend on dates (sales count, top sales, and per-punk prices
 **Lashawn Fofung** · Technical Product Manager · [LinkedIn](https://www.linkedin.com/in/lashawnfofung/) · [Data Portfolio](https://github.com/LashawnFofung/Data-Analysis-Portfolio) · [All Projects](https://github.com/LashawnFofung/LashawnFofung-Portfolio)
 
 </div>
+
+---
+
+<p align="center"><sub>Built by Lashawn Fofung · LF™ · Learn. Apply. Grow. Repeat.</sub></p>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="104" viewBox="0 0 420 104" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="419" height="103" rx="10" fill="#0D1117" stroke="#3D444D"/>
+<path d="M0.5 10.5a10 10 0 0 1 10-10h1v103h-1a10 10 0 0 1-10-10z" fill="#4A5E95"/>
+<rect x="24" y="20" width="64" height="64" rx="8" fill="#1B2330"/>
+<g transform="translate(24,20)" fill="none" stroke="#E7EEF6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="6"/><circle cx="42" cy="26" r="5"/><path d="M12 48a12 12 0 0 1 24 0M34 48a9 9 0 0 1 18-2"/></g>
+<text x="104" y="38" font-size="12" font-weight="700" letter-spacing="0.5" fill="#8FA3D9"></text>
+<text x="104" y="58" font-size="16" font-weight="700" fill="#F0F6FC">Whales In The Data</text>
+<text x="104" y="77" font-size="12.5" fill="#9198A1">Big buyers are visible</text>
+<rect x="339.8" y="16" width="64.19999999999999" height="20" rx="10" fill="#232B44"/>
+<text x="371.9" y="30" font-size="11" font-weight="700" text-anchor="middle" fill="#E7EEF6">Finding</text>
+</svg>
